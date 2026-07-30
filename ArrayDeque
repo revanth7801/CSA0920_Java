@@ -1,0 +1,32 @@
+import java.util.ArrayDeque;
+
+public class DequeDemo {
+    public static void main(String[] args) {
+
+        ArrayDeque<String> deque = new ArrayDeque<>();
+
+        System.out.println("STACK BEHAVIOR");
+
+        deque.push("A");
+        deque.push("B");
+        deque.push("C");
+
+        System.out.println("Stack after push(): " + deque);
+
+        System.out.println("Popped: " + deque.pop());
+        System.out.println("After pop(): " + deque);
+
+        deque.clear();
+
+        System.out.println("\nQUEUE BEHAVIOR");
+
+        deque.offer("A");
+        deque.offer("B");
+        deque.offer("C");
+
+        System.out.println("Queue after offer(): " + deque);
+
+        System.out.println("Polled: " + deque.poll());
+        System.out.println("After poll(): " + deque);
+    }
+}
