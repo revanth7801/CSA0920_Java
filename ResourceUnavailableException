@@ -1,0 +1,70 @@
+class ResourceUnavailableException extends Exception {
+    public ResourceUnavailableException(String message) {
+        super(message);
+    }
+}
+
+class ResourcePool {
+    private int connections = 2;
+
+    public synchronized void getConnection() throws ResourceUnavailableException {
+        if (connections > 0) {
+            connections--;
+            System.out.println(Thread.currentThread().getName() + " got a connection.");
+        } else {
+            throw new ResourceUnavailableException("No connection available.");
+        }
+    }
+
+    public synchronized void releaseConnection() {
+        connections++;
+        System.out.println(Thread.currentThread().getName() + " released the connection.");
+    }
+}
+
+class UserThread extends Thread {
+    ResourcePool pool;
+
+    UserThread(ResourcePool pool, String name) {
+        super(name);
+        this.pool = pool;
+    }
+
+    public void run() {
+        boolean acquired = false;
+
+        try {
+            pool.getConnection();
+            acquired = true;
+
+            System.out.println(getName() + " is using the connection.");
+            Thread.sleep(2000);
+
+        } catch (ResourceUnavailableException e) {
+            System.out.println(getName() + ": " + e.getMessage());
+
+        } catch (InterruptedException e) {
+            System.out.println(e.getMessage());
+
+        } finally {
+            if (acquired) {
+                pool.releaseConnection();
+            }
+        }
+    }
+}
+
+public class ResourcePoolDemo {
+    public static void main(String[] args) {
+
+        ResourcePool pool = new ResourcePool();
+
+        UserThread t1 = new UserThread(pool, "Thread-1");
+        UserThread t2 = new UserThread(pool, "Thread-2");
+        UserThread t3 = new UserThread(pool, "Thread-3");
+
+        t1.start();
+        t2.start();
+        t3.start();
+    }
+}
